@@ -1,0 +1,26 @@
+# Dependências
+node_modules/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Logs e dumps
+*.log
+*.stackdump
+
+# Cobertura de testes
+coverage/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
