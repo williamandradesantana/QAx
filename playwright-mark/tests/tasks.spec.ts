@@ -20,3 +20,34 @@ test("deve poder cadastrar uma nova tarefa", async ({ page, request }) => {
   const target = page.locator(`css=.task-item p >> text=${taskName}`);
   await expect(target).toBeVisible();
 });
+
+test("Test: there should not be a duplicate task", async ({
+  page,
+  request,
+}) => {
+  const task = {
+    name: "Comprar Ketchup",
+    is_done: false,
+  };
+
+  await request.delete(`http://localhost:3333/helper/tasks/${task.name}`);
+  const response = await request.post("http://localhost:3333/tasks", {
+    data: task,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  expect(response.ok()).toBeTruthy();
+
+  await page.goto(baseUrl);
+
+  const inputTaskName = page.locator("input[class*=InputNewTask]");
+
+  await inputTaskName.fill(task.name);
+  await page.click("css=button >> text=Create");
+
+  const target = page.locator(".swal2-html-container");
+  await expect(target).toHaveText("Task already exists!");
+  await page.click("css=button >> text=Ok");
+});
