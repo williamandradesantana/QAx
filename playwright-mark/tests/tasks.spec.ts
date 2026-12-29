@@ -1,11 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 import { TaskModel } from "./fixtures/task.model";
 import { createTask, deleteTaskByHelper } from "./support/helpers";
+import { TasksPage } from "./support/pages/tasks";
 
 const baseUrl = "http://localhost:8080";
 
 test("deve poder cadastrar uma nova tarefa", async ({ page, request }) => {
-  // Dado que eu tenho uma nova tarefa
   const task: TaskModel = {
     name: "Ler um livro sobre TypeScript",
     is_done: false,
@@ -13,18 +13,11 @@ test("deve poder cadastrar uma nova tarefa", async ({ page, request }) => {
 
   await deleteTaskByHelper(task.name, request);
 
-  // E que estou na página de cadastro
-  await page.goto(baseUrl);
+  const tasksPage: TasksPage = new TasksPage(page);
+  await tasksPage.go(baseUrl);
+  await tasksPage.create(task);
 
-  // Quando faço o cadastro dessa tarefa
-
-  const inputTaskName = page.locator("input[class*=InputNewTask]");
-  await inputTaskName.fill(task.name);
-  await page.click("css=button >> text=Create");
-
-  // Então essa tarefa deve ser exibida na lista
-  const target = page.locator(`css=.task-item p >> text=${task.name}`);
-  await expect(target).toBeVisible();
+  await tasksPage.shouldHaveText(task.name);
 });
 
 test("Test: there should not be a duplicate task", async ({
@@ -37,17 +30,11 @@ test("Test: there should not be a duplicate task", async ({
   };
 
   await deleteTaskByHelper(task.name, request);
-
   await createTask(task, request);
 
-  await page.goto(baseUrl);
+  const tasksPage: TasksPage = new TasksPage(page);
+  await tasksPage.go(baseUrl);
+  await tasksPage.create(task);
 
-  const inputTaskName = page.locator("input[class*=InputNewTask]");
-
-  await inputTaskName.fill(task.name);
-  await page.click("css=button >> text=Create");
-
-  const target = page.locator(".swal2-html-container");
-  await expect(target).toHaveText("Task already exists!");
-  await page.click("css=button >> text=Ok");
+  await tasksPage.alertHaveText("Task already exists!");
 });
