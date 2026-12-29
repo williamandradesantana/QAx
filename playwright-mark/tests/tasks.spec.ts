@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { TaskModel } from "./fixtures/task.model";
+import { createTask, deleteTaskByHelper } from "./support/helpers";
 
 const baseUrl = "http://localhost:8080";
 
@@ -9,7 +10,8 @@ test("deve poder cadastrar uma nova tarefa", async ({ page, request }) => {
     name: "Ler um livro sobre TypeScript",
     is_done: false,
   };
-  await request.delete(`http://localhost:3333/helper/tasks/${task.name}`);
+
+  await deleteTaskByHelper(task.name, request);
 
   // E que estou na página de cadastro
   await page.goto(baseUrl);
@@ -34,15 +36,9 @@ test("Test: there should not be a duplicate task", async ({
     is_done: false,
   };
 
-  await request.delete(`http://localhost:3333/helper/tasks/${task.name}`);
-  const response = await request.post("http://localhost:3333/tasks", {
-    data: task,
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  await deleteTaskByHelper(task.name, request);
 
-  expect(response.ok()).toBeTruthy();
+  await createTask(task, request);
 
   await page.goto(baseUrl);
 
