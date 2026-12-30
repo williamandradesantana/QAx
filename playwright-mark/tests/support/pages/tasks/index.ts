@@ -1,10 +1,13 @@
-import { expect, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 import { TaskModel } from "../../../fixtures/task.model";
 
 export class TasksPage {
   private readonly page: Page;
+  readonly inputTaskName: Locator;
+
   constructor(page: Page) {
     this.page = page;
+    this.inputTaskName = page.locator("input[class*=InputNewTask]");
   }
 
   async go(url: string) {
@@ -12,9 +15,7 @@ export class TasksPage {
   }
 
   async create(task: TaskModel) {
-    const inputTaskName = this.page.locator("input[class*=InputNewTask]");
-
-    await inputTaskName.fill(task.name);
+    await this.inputTaskName.fill(task.name);
     await this.page.click("css=button >> text=Create");
   }
 
