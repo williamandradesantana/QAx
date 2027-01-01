@@ -71,3 +71,19 @@ test.describe("Update", () => {
     await tasksPage.shouldBeDone(task.name);
   });
 });
+
+test.describe("Delete", () => {
+  test("Test: Test: when a task is created, it can be deleted", async ({
+    page,
+    request,
+  }) => {
+    const task = data.delete as TaskModel;
+    await deleteTaskByHelper(task.name, request);
+    await createTask(task, request);
+
+    const tasksPage: TasksPage = new TasksPage(page);
+    await tasksPage.go(baseUrl);
+    await tasksPage.remove(task.name);
+    await tasksPage.shouldNotExist(task.name);
+  });
+});
