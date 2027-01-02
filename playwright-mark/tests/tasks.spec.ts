@@ -7,44 +7,39 @@ import data from "./fixtures/tasks.json";
 
 const baseUrl = "/";
 
+let tasksPage: TasksPage;
+
+test.beforeEach(({ page }) => {
+  tasksPage = new TasksPage(page);
+});
+
 test.describe("Register", () => {
-  test("Test: when a task is valid, it can be created", async ({
-    page,
-    request,
-  }) => {
+  test("Test: when a task is valid, it can be created", async ({ request }) => {
     const task = data.success as TaskModel;
 
     await deleteTaskByHelper(task.name, request);
 
-    const tasksPage: TasksPage = new TasksPage(page);
     await tasksPage.go(baseUrl);
     await tasksPage.create(task);
 
     await tasksPage.shouldHaveText(task.name);
   });
 
-  test("Test: there should not be a duplicate task", async ({
-    page,
-    request,
-  }) => {
+  test("Test: there should not be a duplicate task", async ({ request }) => {
     const task = data.duplicate as TaskModel;
 
     await deleteTaskByHelper(task.name, request);
     await createTask(task, request);
 
-    const tasksPage: TasksPage = new TasksPage(page);
     await tasksPage.go(baseUrl);
     await tasksPage.create(task);
 
     await tasksPage.alertHaveText("Task already exists!");
   });
 
-  test("Test: when task name is blank cannot be registred", async ({
-    page,
-  }) => {
+  test("Test: when task name is blank cannot be registred", async ({}) => {
     const task = data.required as TaskModel;
 
-    const tasksPage: TasksPage = new TasksPage(page);
     await tasksPage.go(baseUrl);
     await tasksPage.create(task);
 
@@ -57,7 +52,6 @@ test.describe("Register", () => {
 
 test.describe("Update", () => {
   test("Test: when a task is created, it can be completed", async ({
-    page,
     request,
   }) => {
     const task = data.update as TaskModel;
@@ -65,7 +59,6 @@ test.describe("Update", () => {
     await deleteTaskByHelper(task.name, request);
     await createTask(task, request);
 
-    const tasksPage: TasksPage = new TasksPage(page);
     await tasksPage.go(baseUrl);
     await tasksPage.toggle(task.name);
     await tasksPage.shouldBeDone(task.name);
@@ -74,14 +67,12 @@ test.describe("Update", () => {
 
 test.describe("Delete", () => {
   test("Test: Test: when a task is created, it can be deleted", async ({
-    page,
     request,
   }) => {
     const task = data.delete as TaskModel;
     await deleteTaskByHelper(task.name, request);
     await createTask(task, request);
 
-    const tasksPage: TasksPage = new TasksPage(page);
     await tasksPage.go(baseUrl);
     await tasksPage.remove(task.name);
     await tasksPage.shouldNotExist(task.name);
