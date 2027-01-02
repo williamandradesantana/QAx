@@ -1,18 +1,20 @@
 import { APIRequestContext, expect } from "@playwright/test";
 import { TaskModel } from "../fixtures/task.model";
 
+const BASE_API = process.env.BASE_API ?? "";
+
 export async function deleteTaskByHelper(
   taskName: string,
   request: APIRequestContext,
 ) {
-  await request.delete(`http://localhost:3333/helper/tasks/${taskName}`);
+  await request.delete(`${BASE_API}/helper/tasks/${taskName}`);
 }
 
 export async function createTask(
   task: TaskModel,
   request: APIRequestContext,
 ): Promise<void> {
-  const response = await request.post("http://localhost:3333/tasks", {
+  const response = await request.post(`${BASE_API}/tasks`, {
     data: task,
     headers: { "Content-Type": "application/json" },
   });
