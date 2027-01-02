@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const baseUrl: string = "http://localhost:8080";
+const baseUrl: string = "/";
 
 test("webapp deve estar online", async ({ page }) => {
   const placeholderTextForAddingANewTask: string = "Add a new Task";

@@ -5,7 +5,7 @@ import { TasksPage } from "./support/pages/tasks";
 
 import data from "./fixtures/tasks.json";
 
-const baseUrl = "http://localhost:8080";
+const baseUrl = "/";
 
 test.describe("Register", () => {
   test("Test: when a task is valid, it can be created", async ({
